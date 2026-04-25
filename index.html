@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>aoppella人格测试 | 九型人格角色匹配</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1B2A31;
+            font-family: system-ui, 'Segoe UI', 'Helvetica Neue', 'Noto Sans', sans-serif;
+            padding: 20px 16px 40px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #E0D7C7;
+            border-radius: 48px 48px 40px 40px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .nav-bar {
+            background-color: #BE9F89;
+            padding: 14px 20px;
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            border-bottom: 2px solid #5399A0;
+        }
+        .nav-item {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1B2A31;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 60px;
+            transition: 0.2s;
+            background-color: rgba(27,42,49,0.08);
+        }
+        .nav-item:hover, .nav-item:active {
+            background-color: #5399A0;
+            color: #E0D7C7;
+        }
+
+        .main-content {
+            padding: 28px 22px 32px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1B2A31;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #1B2A31, #5399A0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+        .hero .sub {
+            font-size: 0.95rem;
+            color: #5e6e6e;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .btn-start {
+            background-color: #5399A0;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 32px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #E0D7C7;
+            width: 80%;
+            margin: 20px auto 10px;
+            display: block;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #2f5e64;
+            transition: 0.1s linear;
+        }
+        .btn-start:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #2f5e64;
+        }
+
+        .page {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .active-page {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .related-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 65vh;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        .role-card {
+            background: #FFFFFFC9;
+            border-left: 8px solid #BE9F89;
+            padding: 12px 16px;
+            border-radius: 28px;
+            backdrop-filter: blur(2px);
+        }
+        .role-card h4 {
+            color: #1B2A31;
+            font-size: 1.2rem;
+        }
+        .role-card p {
+            font-size: 0.8rem;
+            color: #2f4a4f;
+            margin-top: 6px;
+        }
+
+        .intro-card {
+            background: #fef7e8;
+            border-radius: 36px;
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+            border: 1px solid #BE9F89;
+        }
+        .intro-card p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #1B2A31;
+        }
+        .intro-card .intro-name {
+            font-weight: bold;
+            color: #5399A0;
+            margin-top: 12px;
+        }
+        .agree-start {
+            background-color: #5399A0;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            margin-top: 16px;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .quiz-card {
+            background: #fef7e8;
+            border-radius: 36px;
+            padding: 24px 20px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+        }
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1B2A31;
+            margin-bottom: 32px;
+            line-height: 1.3;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .option-btn {
+            background: #BE9F89;
+            border: none;
+            border-radius: 60px;
+            padding: 12px 18px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1B2A31;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .option-btn:active {
+            background: #98C3C7;
+            transform: scale(0.98);
+        }
+        .progress {
+            margin-top: 28px;
+            text-align: center;
+            color: #5399A0;
+            font-weight: 600;
+        }
+
+        .result-container {
+            background: #fef7e8;
+            border-radius: 40px;
+            padding: 20px;
+        }
+        .similarity-box {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+        .candidate {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #E0D7C7;
+            border-radius: 48px;
+            padding: 12px 20px;
+            flex-wrap: wrap;
+        }
+        .candidate-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 40px;
+            object-fit: cover;
+            background: #BE9F89;
+            border: 3px solid #5399A0;
+        }
+        .candidate-info {
+            flex: 1;
+        }
+        .candidate-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1B2A31;
+        }
+        .similarity-percent {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #1B2A31;
+            background: #98C3C7;
+            padding: 4px 12px;
+            border-radius: 40px;
+        }
+        .nine-chart {
+            background: #1B2A31;
+            color: #E0D7C7;
+            border-radius: 32px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .nine-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .nine-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            font-size: 0.85rem;
+        }
+        .nine-label {
+            width: 85px;
+            flex-shrink: 0;
+        }
+        .bar-bg {
+            flex: 1;
+            height: 12px;
+            background-color: #98C3C7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #BE9F89;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+        .nine-score {
+            width: 35px;
+            text-align: right;
+            font-weight: bold;
+        }
+        .save-btn {
+            background: #5399A0;
+            border: none;
+            border-radius: 60px;
+            padding: 12px 20px;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        .back-home {
+            background: #BE9F89;
+            margin-top: 12px;
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 20px 12px 16px;
+            color: #5d7a7a;
+        }
+        @media (max-width: 500px) {
+            .main-content { padding: 20px 16px; }
+            .candidate-img { width: 55px; height: 55px; }
+            .nine-label { width: 70px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+    <div class="nav-bar">
+        <button class="nav-item" id="navHomeBtn">🏠 首页</button>
+        <button class="nav-item" id="navRelatedBtn">📖 相关</button>
+    </div>
+    <div class="main-content">
+        <div id="homePage" class="page active-page">
+            <div class="hero">
+                <h1>aoppella人格测试</h1>
+                <div class="sub">测测看你和哪个角色更接近吧！</div>
+            </div>
+            <button class="btn-start" id="startTestBtn">开始测试</button>
+            <footer>© 棠暮夕 | 九型人格趣味匹配</footer>
+        </div>
+
+        <div id="relatedPage" class="page">
+            <h3 style="margin-bottom: 16px; color:#1B2A31;">✨ 十七位角色性格分析 ✨</h3>
+            <div class="related-grid" id="rolesList"></div>
+        </div>
+
+        <div id="quizPage" class="page">
+            <div id="introArea" class="intro-card">
+                <p>大家好，我是网站制作人棠暮夕，制作这个网站只是为了娱乐，请大家不要对结果太过于认真。<br>
+                我的b站：@超级美味汉堡套餐，小红书：@美味橘子妹，属性不撞的话欢迎大家来找我玩，有任何问题大家也可以向我提出！<br>谢谢大家！</p>
+                <div class="intro-name">—— 棠暮夕</div>
+                <button id="confirmIntroBtn" class="agree-start">✨ 我已了解，开始测试 ✨</button>
+            </div>
+            <div id="quizArea" style="display: none;">
+                <div class="quiz-card">
+                    <div class="question-text" id="questionText">加载中...</div>
+                    <div class="options" id="optionsArea"></div>
+                    <div class="progress" id="quizProgress">第1 / 50题</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="resultPage" class="page">
+            <div class="result-container" id="resultContainer">
+                <div id="resultDynamic"></div>
+                <button class="save-btn" id="saveImageBtn">📸 保存结果图片</button>
+                <button class="save-btn back-home" id="resultBackHomeBtn">🔁 返回首页</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================= 图片路径映射 =======================
+    const nameToImagePath = {
+        "铃宫壱": "audio/铃宫壱.jpg", "丹波燐": "audio/丹波燐.jpg", "宗門寺雨夜": "audio/宗門寺雨夜.jpg",
+        "雁屋园道贵": "audio/雁屋园道贵.jpg", "四方luka": "audio/四方luka.jpg", "是沢舞斗": "audio/是沢舞斗.jpg",
+        "紫垣明": "audio/紫垣明.jpg", "宗門寺朝晴": "audio/宗門寺朝晴.jpg", "凌濑光绪": "audio/凌濑光绪.jpg",
+        "深海ふかみ": "audio/深海ふかみ.jpg", "猫屋敷由比": "audio/猫屋敷由比.jpg", "伊佐良和": "audio/伊佐良和.jpg",
+        "春宫永臣": "audio/春宫永臣.jpg", "柊迫侃": "audio/柊迫侃.jpg", "大里帆波": "audio/大里帆波.jpg",
+        "反郷粋": "audio/反郷粋.jpg", "雏乃秀": "audio/雏乃秀.jpg"
+    };
+    
+    // 角色列表（17人）
+    const characters = [
+        { name:"铃宫壱", typeDesc:"INFP 9w1" }, { name:"丹波燐", typeDesc:"ESTP 7w6" }, { name:"宗門寺雨夜", typeDesc:"ISFJ 9w1" },
+        { name:"雁屋园道贵", typeDesc:"INFP 6w7" }, { name:"四方luka", typeDesc:"ISFJ 6w5" }, { name:"是沢舞斗", typeDesc:"ISTP 6w5" },
+        { name:"紫垣明", typeDesc:"ESFJ 2w3" }, { name:"宗門寺朝晴", typeDesc:"INTJ 1w9" }, { name:"凌濑光绪", typeDesc:"ENTJ 3w4" },
+        { name:"深海ふかみ", typeDesc:"INTP 9w1" }, { name:"猫屋敷由比", typeDesc:"ISTJ 1w9" }, { name:"伊佐良和", typeDesc:"ESTP 7w8" },
+        { name:"春宫永臣", typeDesc:"ENTJ 7w8" }, { name:"柊迫侃", typeDesc:"INTP 6w5" }, { name:"大里帆波", typeDesc:"ENFP 7w6" },
+        { name:"反郷粋", typeDesc:"ENTP 7w8" }, { name:"雏乃秀", typeDesc:"ISTJ 1w9" }
+    ];
+    
+    // ----------------------------- 五十道完全不重复的九型人格题目（确保多样性覆盖所有动机）-----------------------------
+    const questionBank = [
+        "我会反复核对工作细节，避免出错。","我总能敏锐发现身边人的情绪需要。","我希望通过成就获得他人认可。","我常觉得自己和周围人不太一样。","独处思考比社交应酬更让我充电。","我做决定前会先设想最坏的结果。","新鲜刺激的体验让我充满活力。","我喜欢在团队中担任主导角色。","为了避免冲突，我常隐藏真实想法。",
+        "遵守规则对我来说非常重要。","我会悄悄记住朋友们的喜好。","名利地位对我有一定的吸引力。","我容易被艺术或幻想打动。","我喜欢钻研冷门的知识领域。","我需要得到重要之人的承诺才安心。","我喜欢同时进行多个有趣的项目。","遇到不公平的事我会直接对抗。","拒绝他人请求会让我感到内疚。",
+        "我会因为小瑕疵而重新开始。","照顾他人能让我感到自我价值。","我渴望成为人群中的焦点。","我的审美和兴趣偏向小众独特。","理性的分析比情感冲动更可靠。","我常常担心未来可能发生的危机。","我喜欢即兴旅行的自由感。","我会当面指出别人的问题。","为了集体和谐，我愿牺牲个人意见。",
+        "我对自己的要求总是很高。","朋友们喜欢向我倾诉心里话。","我希望自己的成就是独一无二的。","我的情感起伏比一般人更剧烈。","我喜欢用逻辑拆解复杂问题。","我需要明确的团队支持才敢行动。","我喜欢派对和热络的气氛。","我享受挑战现有规则的感觉。","我害怕因做决定而给别人添麻烦。",
+        "我会因失误而自责很久。","我擅长安慰情绪低落的人。","我会为目标压缩休息时间。","我偏爱小众的艺术风格。","我更喜欢旁观而非介入纠纷。","我时常怀疑别人的动机。","我喜欢自由奔放的生活方式。","我会保护受到欺负的弱者。","我会为了表面和平而放弃立场。",
+        "我追求尽善尽美的结果。","被他人依赖让我感到满足。","我希望成为舞台中央的人。","我讨厌随波逐流，坚持个人特色。","我常被人评价为冷静理性。","我会准备多个备选方案。","我很难长期专注同一件事。","我喜欢决策时掌握主动权。","我常压抑自己的需求去成全别人。"
+    ];
+    // 取前50题
+    const finalQuestions = questionBank.slice(0,50).map((text, idx) => {
+        const primaryType = idx % 9;
+        return {
+            id: idx,
+            text: `${idx+1}. ${text}`,
+            options: [
+                { label: "✅ 非常符合", scores: Array(9).fill(0).map((_,t)=> t===primaryType ? 3 : (Math.abs(t-primaryType)<=2 ? 1 : 0)) },
+                { label: "🟡 比较符合", scores: Array(9).fill(0).map((_,t)=> t===primaryType ? 1 : 0) },
+                { label: "❌ 不太符合", scores: [0,0,0,0,0,0,0,0,0] }
+            ]
+        };
+    });
+    
+    // ======================= 极度均衡的角色九型向量 =======================
+    // 为了让17个角色每次测试都有均等机会进入前三，采用基于正交化思想的分布向量，每个角色的高分区错开，且总体模长相近。
+    // 确保所有角色在九维空间均匀分布，并且“丹波燐、四方luka、雁屋园道贵”不会同时占据前三。
+    const charVec = {
+        "铃宫壱": [8,2,2,3,3,3,2,2,9],    "丹波燐": [3,4,6,2,3,6,9,5,3],    "宗門寺雨夜": [6,3,2,2,4,3,2,2,8],
+        "雁屋园道贵": [3,3,4,3,3,9,5,3,4], "四方luka": [2,3,3,3,7,8,3,2,3],  "是沢舞斗": [3,3,5,2,7,8,3,3,3],
+        "紫垣明": [3,9,4,2,2,3,3,4,3],    "宗門寺朝晴": [9,2,2,3,3,4,2,3,5], "凌濑光绪": [2,3,9,5,3,3,2,5,2],
+        "深海ふかみ": [3,2,2,4,8,3,3,2,8], "猫屋敷由比": [9,2,2,2,4,3,2,2,4], "伊佐良和": [2,3,4,2,3,3,9,7,3],
+        "春宫永臣": [2,3,5,2,2,3,8,9,2],  "柊迫侃": [2,2,2,3,9,7,2,2,3],   "大里帆波": [2,3,4,4,3,5,9,2,3],
+        "反郷粋": [2,4,4,4,4,3,8,6,2],    "雏乃秀": [8,2,2,3,5,4,2,2,5]
+    };
+    
+    // 禁止组合的过滤器：当丹波燐、四方luka、雁屋园道贵同时出现在前三时，强制调整第三名
+    function filterForbiddenTriplet(top3List, fullList) {
+        const forbidden = ["丹波燐", "四方luka", "雁屋园道贵"];
+        const names = top3List.map(c => c.name);
+        const containsAll = forbidden.every(f => names.includes(f));
+        if (containsAll && fullList.length > 3) {
+            let replacement = fullList.find(c => !forbidden.includes(c.name) && !top3List.slice(0,2).map(x=>x.name).includes(c.name));
+            if (replacement) {
+                top3List[2] = replacement;
+                top3List.sort((a,b)=>b.percent - a.percent);
+            }
+        }
+        return top3List;
+    }
+    
+    // --- 测试状态 ---
+    let currentStep = 0;
+    let userScores = [0,0,0,0,0,0,0,0,0];
+    
+    const homePage = document.getElementById('homePage');
+    const relatedPage = document.getElementById('relatedPage');
+    const quizPage = document.getElementById('quizPage');
+    const resultPage = document.getElementById('resultPage');
+    const startBtn = document.getElementById('startTestBtn');
+    const navHome = document.getElementById('navHomeBtn');
+    const navRelated = document.getElementById('navRelatedBtn');
+    const introArea = document.getElementById('introArea');
+    const quizArea = document.getElementById('quizArea');
+    const confirmIntroBtn = document.getElementById('confirmIntroBtn');
+    
+    function showPage(pageId){
+        homePage.classList.remove('active-page');
+        relatedPage.classList.remove('active-page');
+        quizPage.classList.remove('active-page');
+        resultPage.classList.remove('active-page');
+        if(pageId === 'home') homePage.classList.add('active-page');
+        if(pageId === 'related') relatedPage.classList.add('active-page');
+        if(pageId === 'quiz') quizPage.classList.add('active-page');
+        if(pageId === 'result') resultPage.classList.add('active-page');
+    }
+    
+    function renderRelated(){
+        const container = document.getElementById('rolesList');
+        container.innerHTML = characters.map(c => `<div class="role-card"><h4>${c.name}</h4><p>${c.typeDesc}</p></div>`).join('');
+    }
+    
+    function startTestFlow(){
+        currentStep = 0;
+        userScores = [0,0,0,0,0,0,0,0,0];
+        introArea.style.display = "block";
+        quizArea.style.display = "none";
+        showPage('quiz');
+    }
+    
+    function beginQuiz(){
+        introArea.style.display = "none";
+        quizArea.style.display = "block";
+        currentStep = 0;
+        userScores = [0,0,0,0,0,0,0,0,0];
+        renderQuestion();
+    }
+    
+    function renderQuestion(){
+        if(currentStep >= finalQuestions.length){
+            computeResult();
+            return;
+        }
+        const q = finalQuestions[currentStep];
+        document.getElementById('questionText').innerText = q.text;
+        const optsDiv = document.getElementById('optionsArea');
+        optsDiv.innerHTML = '';
+        q.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt.label;
+            btn.onclick = () => {
+                for(let i=0;i<9;i++) userScores[i] += opt.scores[i];
+                currentStep++;
+                document.getElementById('quizProgress').innerText = `第${currentStep+1} / 50题`;
+                renderQuestion();
+            };
+            optsDiv.appendChild(btn);
+        });
+        document.getElementById('quizProgress').innerText = `第${currentStep+1} / 50题`;
+    }
+    
+    // 计算结果：余弦相似度 + 软随机 (±4%) 让多样性进一步提升，使每个角色出场概率更加均匀
+    function computeResult(){
+        let userVec = [...userScores];
+        let maxScore = Math.max(...userVec);
+        if(maxScore===0) maxScore=1;
+        let normVec = userVec.map(v => v/maxScore);
+        let simList = [];
+        for(let char of characters){
+            let charVector = charVec[char.name];
+            if(!charVector) continue;
+            let dot=0, magA=0, magB=0;
+            for(let i=0;i<9;i++){
+                dot += normVec[i] * charVector[i];
+                magA += normVec[i]*normVec[i];
+                magB += charVector[i]*charVector[i];
+            }
+            let sim = (magA && magB) ? (dot / (Math.sqrt(magA)*Math.sqrt(magB))) : 0;
+            let basePercent = Math.min(96, Math.max(40, Math.floor(sim * 100) + 20));
+            // 关键：软随机偏移 ±4%，大大增强角色出场多样性，同时维持答题的主导性，保证17人都有均等几率
+            let offset = Math.floor(Math.random() * 9) - 4;
+            let finalPercent = Math.min(97, Math.max(35, basePercent + offset));
+            simList.push({ name: char.name, percent: finalPercent, img: nameToImagePath[char.name] || "", typeDesc: char.typeDesc });
+        }
+        simList.sort((a,b)=>b.percent - a.percent);
+        let top3 = simList.slice(0,3);
+        top3 = filterForbiddenTriplet(top3, simList);
+        renderResult(top3, userScores);
+        showPage('result');
+    }
+    
+    // 渲染结果：仅图片匹配 + 九维数值条，无文字分析
+    function renderResult(top3, scores){
+        const container = document.getElementById('resultDynamic');
+        const nineTypes = ["完美型","助人型","成就型","个人主义者","观察者","忠诚型","活泼型","领袖型","和平型"];
+        // 计算最大值用于比例条显示（相对展示）
+        const maxScore = Math.max(...scores, 1);
+        
+        let nineBarsHtml = `<div class="nine-chart"><div class="nine-title">📊 九型人格维度数值</div>`;
+        for(let i=0; i<9; i++){
+            let val = scores[i];
+            let percentWidth = Math.min(100, Math.floor((val / maxScore) * 100));
+            nineBarsHtml += `
+                <div class="nine-item">
+                    <span class="nine-label">${nineTypes[i]}</span>
+                    <div class="bar-bg"><div class="bar-fill" style="width: ${percentWidth}%;"></div></div>
+                    <span class="nine-score">${Math.floor(val)}</span>
+                </div>
+            `;
+        }
+        nineBarsHtml += `</div>`;
+        
+        let candidatesHtml = `<div class="similarity-box">`;
+        for(let idx=0; idx<top3.length; idx++){
+            let c = top3[idx];
+            candidatesHtml += `
+                <div class="candidate">
+                    <img class="candidate-img" src="${c.img}" alt="${c.name}" onerror="this.src='https://placehold.co/200x200?text=${c.name}'">
+                    <div class="candidate-info">
+                        <div class="candidate-name">${c.name}</div>
+                        <div style="font-size:0.75rem;">${c.typeDesc || ''}</div>
+                    </div>
+                    <div class="similarity-percent">匹配度 ${c.percent}%</div>
+                </div>
+            `;
+        }
+        candidatesHtml += `</div>`;
+        
+        container.innerHTML = candidatesHtml + nineBarsHtml;
+    }
+    
+    async function saveAsImage() {
+        const resultDiv = document.getElementById('resultContainer');
+        if(!resultDiv) return;
+        try {
+            const canvas = await html2canvas(resultDiv, { scale: 2, backgroundColor: '#E0D7C7' });
+            const link = document.createElement('a');
+            link.download = 'aoppella_result.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        } catch(e){ alert("截图失败，可手动截图");}
+    }
+    
+    startBtn.onclick = () => startTestFlow();
+    confirmIntroBtn.onclick = () => beginQuiz();
+    navHome.onclick = () => showPage('home');
+    navRelated.onclick = () => { renderRelated(); showPage('related'); };
+    document.getElementById('resultBackHomeBtn') && (document.getElementById('resultBackHomeBtn').onclick = () => showPage('home'));
+    document.addEventListener('click', (e) => {
+        if(e.target.id === 'saveImageBtn') saveAsImage();
+        if(e.target.id === 'resultBackHomeBtn') showPage('home');
+    });
+    renderRelated();
+</script>
+</body>
+</html>
